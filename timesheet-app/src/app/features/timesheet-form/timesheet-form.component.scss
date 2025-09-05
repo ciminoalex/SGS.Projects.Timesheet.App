@@ -1,0 +1,41 @@
+// Card styling to match weekly-summary
+.form-card {
+  margin: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  
+  mat-card-header {
+    padding-bottom: 0;
+    
+    mat-card-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1976d2;
+    }
+  }
+  
+  mat-card-content {
+    padding-top: 16px;
+  }
+  
+  mat-card-actions {
+    padding: 16px;
+    margin: 0;
+  }
+}
+
+.form-grid { 
+  display: grid; 
+  gap: 5px; 
+}
+
+.actions { 
+  display: flex; 
+  gap: 8px; 
+  justify-content: flex-start;
+}
+
+:host ::ng-deep .error-snackbar {
+  background-color: #f44336;
+  color: white;
+}

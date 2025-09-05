@@ -1,0 +1,69 @@
+<mat-card class="form-card">
+  <mat-card-header>
+    <mat-card-title>{{ editing ? 'Aggiornamento Timesheet' : 'Inserimento Timesheet' }}</mat-card-title>
+  </mat-card-header>
+  
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Data attività</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="date" readonly>
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Cliente</mat-label>
+        <input matInput 
+               formControlName="cardCode" 
+               [matAutocomplete]="customerAuto"
+               placeholder="Cerca cliente...">
+        <mat-autocomplete #customerAuto="matAutocomplete" 
+                          [displayWith]="displayCustomerFn"
+                          (optionSelected)="onCustomerSelected($event)">
+          <mat-option *ngFor="let customer of filteredCustomers" [value]="customer">
+            {{ customer.cardName }} ({{ customer.cardCode }})
+          </mat-option>
+        </mat-autocomplete>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Progetto</mat-label>
+        <mat-select formControlName="project">
+          <mat-option *ngFor="let p of projects" [value]="p.code">{{ p.name }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Attività</mat-label>
+        <mat-select formControlName="activityId">
+          <mat-option *ngFor="let a of activities" [value]="a.code">{{ a.name }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Ore</mat-label>
+        <input matInput type="number" step="0.5" min="0" formControlName="timeNrTot" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Descrizione esterna</mat-label>
+        <textarea matInput rows="2" formControlName="descExt"></textarea>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Descrizione interna</mat-label>
+        <textarea matInput rows="2" formControlName="descInt"></textarea>
+      </mat-form-field>
+    </form>
+  </mat-card-content>
+  
+  <mat-card-actions class="actions">
+    <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || saving" (click)="onSubmit()">
+      {{ saving ? (editing ? 'Aggiornamento...' : 'Salvataggio...') : (editing ? 'Aggiorna' : 'Salva') }}
+    </button>
+    <!--button mat-stroked-button color="primary" type="button" (click)="onDuplicate()" [disabled]="saving">Duplica</!--button-->
+    <button mat-button color="warn" type="button" (click)="onDelete()" [disabled]="!editing || saving">Elimina</button>
+    <button mat-button type="button" (click)="onReset()" [disabled]="saving">Reset</button>
+  </mat-card-actions>
+</mat-card>

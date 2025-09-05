@@ -1,0 +1,82 @@
+<mat-card appearance="outlined" class="weekly-summary-card">
+  <mat-card-header>
+    <mat-card-title class="summary-title">
+      <mat-icon class="title-icon">calendar_view_week</mat-icon>
+      Riepilogo settimana
+    </mat-card-title>
+    <button mat-icon-button (click)="refresh()" [disabled]="loading()" matTooltip="Aggiorna dati" class="refresh-button">
+      <mat-icon>refresh</mat-icon>
+    </button>
+  </mat-card-header>
+  <mat-card-content>
+    <!-- Loading state -->
+    <div *ngIf="loading()" class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Caricamento dati...</p>
+    </div>
+
+    <!-- Error state -->
+    <div *ngIf="error() && !loading()" class="error-container">
+      <mat-icon color="warn">error</mat-icon>
+      <p>{{ error() }}</p>
+    </div>
+
+    <!-- Data display -->
+    <div *ngIf="!loading() && !error()" class="week-container">
+      <mat-expansion-panel *ngFor="let day of weekDays(); let i = index" 
+                           class="day-expansion-panel"
+                           [ngClass]="{'weekend-day': i === 5 || i === 6}">
+        
+        <mat-expansion-panel-header class="day-header">
+          <mat-panel-title class="day-title">
+            {{ day.date }} - {{ day.label }}
+          </mat-panel-title>
+          <mat-panel-description class="day-total" [ngClass]="getHoursTagClass(day.total)">
+            {{ day.total }}h
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+        
+        <div class="timesheet-content">
+          <div *ngIf="day.items.length > 0" class="timesheet-list">
+            <mat-card *ngFor="let t of day.items" class="timesheet-card" appearance="outlined">
+              <mat-card-content>
+                <div class="timesheet-header">
+                  <div class="project-info">
+                    <div class="project-name">{{ t.projectName || t.project }}</div>
+                    <div class="activity-name">{{ t.activityName || t.activityId }}</div>
+                  </div>
+                  <div class="timesheet-actions">
+                    <button mat-icon-button (click)="editTimesheet(t)" matTooltip="Modifica timesheet" class="action-button edit-button">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button (click)="duplicateTimesheet(t)" matTooltip="Duplica timesheet" class="action-button">
+                      <mat-icon>content_copy</mat-icon>
+                    </button>
+                    <button mat-icon-button (click)="deleteTimesheet(t)" matTooltip="Elimina timesheet" class="action-button delete-button">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                </div>
+                
+                <div class="timesheet-details">
+                  <div class="customer-info">
+                    <span class="customer-code">{{ t.cardCode }}</span> - <span class="customer-name">{{ t.cardName }}</span>
+                  </div>
+                  <div class="time-info">{{ t.timeNrTot }}h</div>
+                </div>
+                
+                <div *ngIf="t.descExt" class="description">
+                  {{ t.descExt }}
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+          
+          <div *ngIf="day.items.length === 0" class="no-items">
+            <p>Nessun timesheet registrato</p>
+          </div>
+        </div>
+      </mat-expansion-panel>
+    </div>
+  </mat-card-content>
+</mat-card>

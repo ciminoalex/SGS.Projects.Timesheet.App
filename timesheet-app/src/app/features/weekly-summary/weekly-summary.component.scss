@@ -1,0 +1,398 @@
+// Main card styling
+.weekly-summary-card {
+  margin: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.summary-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1976d2;
+}
+
+.title-icon {
+  color: #1976d2;
+  font-size: 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+}
+
+.refresh-button {
+  margin-left: auto;
+  
+  mat-icon {
+    font-size: 1.2rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Material Icons';
+    font-weight: normal;
+    font-style: normal;
+  }
+}
+
+// Week container
+.week-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+// Expansion panel styling
+.day-expansion-panel {
+  border-radius: 8px !important;
+  border-left: 4px solid #1976d2 !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+  
+  &.mat-expanded {
+    border-left-color: #1976d2 !important;
+  }
+  
+  // Weekend styling (Saturday and Sunday)
+  &.weekend-day {
+    border-left-color: #9e9e9e !important;
+    background-color: #f5f5f5 !important;
+    
+    &.mat-expanded {
+      border-left-color: #9e9e9e !important;
+    }
+    
+    .mat-expansion-panel-header {
+      background: #e8e8e8 !important;
+      
+      &:hover {
+        background: #d0d0d0 !important;
+      }
+    }
+    
+    .day-title {
+      color: #666 !important;
+    }
+  }
+  
+  .mat-expansion-panel-header {
+    background: #f8f9fa !important;
+    border-radius: 8px 8px 0 0 !important;
+    padding: 16px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    
+    &:hover {
+      background: #e9ecef !important;
+    }
+    
+    .mat-panel-description {
+      margin-left: auto !important;
+    }
+  }
+  
+  .mat-expansion-panel-body {
+    padding: 0 16px 16px 16px !important;
+    background: white;
+    border-radius: 0 0 8px 8px;
+  }
+}
+
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.day-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.day-total {
+  padding: 5px 8px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 0.75rem;
+  text-align: center;
+  max-width: 20px;
+  display: inline-block;
+  
+  // Colori basati sulle ore
+  &.hours-tag-none {
+    display: none;
+    background: #cacaca;
+    color: white;
+  }
+  &.hours-tag-gray {
+    background: #cacaca;
+    color: white;
+  }
+  
+  &.hours-tag-orange {
+    background: #fd7e14;
+    color: white;
+  }
+  
+  &.hours-tag-green {
+    background: #28a745;
+    color: white;
+  }
+}
+
+.timesheet-content {
+  padding-top: 8px;
+}
+
+// Timesheet list styling
+.timesheet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timesheet-card {
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-1px);
+  }
+}
+
+.timesheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.project-info {
+  flex: 1;
+}
+
+.project-name {
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.activity-name {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.timesheet-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.action-button {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  overflow: visible;
+  
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    text-overflow: unset;
+    white-space: nowrap;
+  }
+}
+
+// Force icon visibility with higher specificity
+.timesheet-card .action-button mat-icon {
+  font-family: 'Material Icons' !important;
+  font-weight: normal !important;
+  font-style: normal !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  display: inline-block !important;
+  white-space: nowrap !important;
+  word-wrap: normal !important;
+  direction: ltr !important;
+  -webkit-font-feature-settings: 'liga' !important;
+  font-feature-settings: 'liga' !important;
+  -webkit-font-smoothing: antialiased !important;
+  text-rendering: optimizeLegibility !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: inherit !important;
+}
+
+// Additional fallback for icon visibility
+.action-button mat-icon::before {
+  content: attr(data-icon) !important;
+  font-family: 'Material Icons' !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+}
+
+.edit-button {
+  color: #2196f3;
+  
+  &:hover {
+    background-color: rgba(33, 150, 243, 0.1);
+  }
+}
+
+.delete-button {
+  color: #f44336;
+  
+  &:hover {
+    background-color: rgba(244, 67, 54, 0.1);
+  }
+}
+
+.timesheet-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.customer-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.customer-code {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #1976d2;
+  background: rgba(25, 118, 210, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.customer-name {
+  font-size: 0.85rem;
+  color: #666;
+  font-weight: 500;
+}
+
+.time-info {
+  background: #4caf50;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.description {
+  font-size: 0.85rem;
+  color: #666;
+  font-style: italic;
+  background: #f5f5f5;
+  padding: 8px;
+  border-radius: 4px;
+  border-left: 3px solid #ffc107;
+}
+
+// No items styling
+.no-items {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  color: #999;
+  text-align: center;
+  
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 8px;
+    opacity: 0.5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  p {
+    margin: 0;
+    font-style: italic;
+  }
+}
+
+// Loading and error states
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px;
+  gap: 16px;
+}
+
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px;
+  gap: 8px;
+  color: #f44336;
+  
+  mat-icon {
+    font-size: 48px;
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .weekly-summary-card {
+    margin: 8px;
+  }
+  
+  .day-container {
+    padding: 12px;
+  }
+  
+  .timesheet-header {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .timesheet-actions {
+    align-self: flex-end;
+  }
+  
+  .timesheet-details {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
