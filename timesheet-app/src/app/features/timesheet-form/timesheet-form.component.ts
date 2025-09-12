@@ -12,8 +12,11 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { LookupService } from '../../api/services/LookupService';
 import { TimesheetService } from '../../api/services/TimesheetService';
+import { ChatGPTService } from '../../api/services/ChatGPTService';
 import { AppStateService } from '../../core/app-state.service';
 import type { CustomerSummary } from '../../api/models/CustomerSummary';
 import type { ProjectSummary } from '../../api/models/ProjectSummary';
@@ -38,7 +41,7 @@ export const ITALIAN_DATE_FORMATS = {
 @Component({
   selector: 'app-timesheet-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule, MatDatepickerModule, MatNativeDateModule, MatCardModule, MatAutocompleteModule, MatSnackBarModule, MatChipsModule, MatProgressSpinnerModule],
+  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule, MatDatepickerModule, MatNativeDateModule, MatCardModule, MatAutocompleteModule, MatSnackBarModule, MatChipsModule, MatProgressSpinnerModule, MatIconModule, MatTooltipModule],
   templateUrl: './timesheet-form.component.html',
   styleUrls: ['./timesheet-form.component.scss'],
   providers: [
@@ -56,10 +59,11 @@ export class TimesheetFormComponent {
   editing = false;
   saving = false;
   editingTimesheet: Timesheet | null = null;
+  chatGPTLoading = false;
 
   form!: FormGroup;
 
-  constructor(private fb: FormBuilder, private snackBar: MatSnackBar, private appState: AppStateService) {
+  constructor(private fb: FormBuilder, private snackBar: MatSnackBar, private appState: AppStateService, private chatGPTService: ChatGPTService) {
     this.form = this.fb.group({
       cardCode: ['', Validators.required],
       project: ['', Validators.required],
@@ -299,6 +303,57 @@ export class TimesheetFormComponent {
     this.editingTimesheet = null;
   }
 
+  onChatGPTTransform() {
+    const currentText = this.form.get('descExt')?.value || '';
+    const apiKey = this.appState.chatGPTApiKey();
+    const prompt = this.appState.chatGPTPrompt();
+
+    if (!currentText.trim()) {
+      this.snackBar.open('Inserisci prima una descrizione da trasformare', 'Chiudi', {
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'top',
+        panelClass: ['error-snackbar']
+      });
+      return;
+    }
+
+    if (!apiKey) {
+      this.snackBar.open('Configura prima la chiave API di ChatGPT nelle impostazioni', 'Chiudi', {
+        duration: 5000,
+        horizontalPosition: 'center',
+        verticalPosition: 'top',
+        panelClass: ['error-snackbar']
+      });
+      return;
+    }
+
+    this.chatGPTLoading = true;
+
+    this.chatGPTService.transformText(currentText, prompt, apiKey).subscribe({
+      next: (response) => {
+        const transformedText = response.choices[0]?.message?.content || currentText;
+        this.form.get('descExt')?.setValue(transformedText);
+        this.snackBar.open('Descrizione trasformata con successo!', 'Chiudi', {
+          duration: 3000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top'
+        });
+        this.chatGPTLoading = false;
+      },
+      error: (error) => {
+        console.error('Error transforming text with ChatGPT:', error);
+        this.snackBar.open('Errore durante la trasformazione del testo. Verifica la chiave API.', 'Chiudi', {
+          duration: 5000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+          panelClass: ['error-snackbar']
+        });
+        this.chatGPTLoading = false;
+      }
+    });
+  }
+
   filterCustomers(query: string) {
     const q = (query || '').toLowerCase();
     this.filteredCustomers = this.customers.filter(c =>
@@ -528,15 +583,15 @@ export class TimesheetFormComponent {
       });
 
       // Determine activity to select: prefer normalized match, then raw; don't force first
-      const normalizedEditActivityId = timesheet.activityId ? this.formatActivityId(timesheet.activityId) : '';
-      let selectedEditActivityId = timesheet.activityId || '';
+      const normalizedEditActivityId = timesheet.activity ? this.formatActivityId(timesheet.activity) : '';
+      let selectedEditActivityId = timesheet.activity || '';
       if (this.activities.length > 0) {
         const hasNormalized = normalizedEditActivityId && this.activities.some(a => a.code === normalizedEditActivityId);
-        const hasRaw = timesheet.activityId && this.activities.some(a => a.code === timesheet.activityId);
+        const hasRaw = timesheet.activity && this.activities.some(a => a.code === timesheet.activity);
         if (hasNormalized) {
           selectedEditActivityId = normalizedEditActivityId;
         } else if (hasRaw) {
-          selectedEditActivityId = timesheet.activityId as string;
+          selectedEditActivityId = timesheet.activity as string;
         } else {
           selectedEditActivityId = '';
         }

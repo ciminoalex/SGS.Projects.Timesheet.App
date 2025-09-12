@@ -57,6 +57,16 @@
       <mat-form-field appearance="outline">
         <mat-label>Descrizione esterna</mat-label>
         <textarea matInput rows="2" formControlName="descExt"></textarea>
+        <button mat-icon-button 
+                matSuffix 
+                type="button"
+                (click)="onChatGPTTransform()" 
+                [disabled]="chatGPTLoading"
+                matTooltip="Suggerisci modifiche al testo per rendicontazioni T&M"
+                matTooltipPosition="above">
+          <mat-spinner *ngIf="chatGPTLoading" [diameter]="20"></mat-spinner>
+          <mat-icon *ngIf="!chatGPTLoading">auto_fix_high</mat-icon>
+        </button>
       </mat-form-field>
 
       <mat-form-field appearance="outline">

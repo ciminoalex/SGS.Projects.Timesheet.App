@@ -3,14 +3,19 @@ import { CommonModule } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { LookupService } from '../../api/services/LookupService';
 import { AppStateService } from '../../core/app-state.service';
 import { WeekNavigationComponent } from '../../shared/week-navigation/week-navigation.component';
+import { SettingsComponent } from '../settings/settings.component';
 
 @Component({
   selector: 'app-top-bar',
   standalone: true,
-  imports: [CommonModule, MatToolbarModule, MatFormFieldModule, MatSelectModule, WeekNavigationComponent],
+  imports: [CommonModule, MatToolbarModule, MatFormFieldModule, MatSelectModule, WeekNavigationComponent, MatButtonModule, MatIconModule, MatTooltipModule, MatDialogModule],
   templateUrl: './top-bar.component.html',
   styleUrls: ['./top-bar.component.scss']
 })
@@ -19,7 +24,7 @@ export class TopBarComponent {
   selectedResource: string | null = null;
   selectedDate: Date | null = new Date(); // Default to current date
 
-  constructor(private appState: AppStateService) {
+  constructor(private appState: AppStateService, private dialog: MatDialog) {
     // Initialize selected resource from app state (which loads from localStorage)
     this.selectedResource = this.appState.selectedResource();
     
@@ -75,5 +80,12 @@ export class TopBarComponent {
     const weekEnd = new Date(weekStart);
     weekEnd.setDate(weekStart.getDate() + 6);
     return weekEnd;
+  }
+
+  openSettings() {
+    this.dialog.open(SettingsComponent, {
+      width: '600px',
+      disableClose: false
+    });
   }
 }
