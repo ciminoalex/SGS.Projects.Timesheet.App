@@ -1,4 +1,4 @@
-import { Component, signal, OnInit, inject, effect } from '@angular/core';
+import { Component, signal, OnInit, OnDestroy, inject, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatListModule } from '@angular/material/list';
@@ -28,7 +28,7 @@ interface DaySummary {
   templateUrl: './weekly-summary.component.html',
   styleUrls: ['./weekly-summary.component.scss']
 })
-export class WeeklySummaryComponent implements OnInit {
+export class WeeklySummaryComponent implements OnInit, OnDestroy {
   private timesheetService = TimesheetService;
   private appState = inject(AppStateService);
   private dialog = inject(MatDialog);
@@ -38,29 +38,46 @@ export class WeeklySummaryComponent implements OnInit {
   
   loading = signal(false);
   error = signal<string | null>(null);
+  private loadDataTimeout: any = null;
 
   constructor() {
-    // Listen for resource changes to refresh data
+    // Single effect that listens to all dependencies to prevent multiple API calls
     effect(() => {
-      this.appState.selectedResource();
-      this.loadWeeklyData();
-    }, { allowSignalWrites: true });
-
-    // Listen for selected date changes to refresh data
-    effect(() => {
-      this.appState.selectedDate();
-      this.loadWeeklyData();
-    }, { allowSignalWrites: true });
-
-    // Listen for timesheet refresh trigger
-    effect(() => {
-      this.appState.timesheetRefreshTrigger();
-      this.loadWeeklyData();
+      // Read all signals to establish dependencies
+      const selectedResource = this.appState.selectedResource();
+      const selectedDate = this.appState.selectedDate();
+      const refreshTrigger = this.appState.timesheetRefreshTrigger();
+      
+      console.log('WeeklySummary effect triggered:', {
+        selectedResource,
+        selectedDate: selectedDate?.toISOString(),
+        refreshTrigger
+      });
+      
+      // Only load data if we have a selected resource
+      if (selectedResource) {
+        // Clear any pending timeout to debounce rapid changes
+        if (this.loadDataTimeout) {
+          clearTimeout(this.loadDataTimeout);
+        }
+        
+        // Debounce the API call by 100ms to prevent rapid successive calls
+        this.loadDataTimeout = setTimeout(() => {
+          this.loadWeeklyData();
+        }, 100);
+      }
     }, { allowSignalWrites: true });
   }
 
   ngOnInit() {
     this.loadWeeklyData();
+  }
+
+  ngOnDestroy() {
+    // Clean up any pending timeout
+    if (this.loadDataTimeout) {
+      clearTimeout(this.loadDataTimeout);
+    }
   }
 
   private async loadWeeklyData() {
@@ -77,6 +94,13 @@ export class WeeklySummaryComponent implements OnInit {
     try {
       // Get current week's start and end dates
       const { startDate, endDate, weekDays } = this.getCurrentWeekDates();
+      
+      console.log('Making API call to fetch timesheets:', {
+        selectedResource,
+        startDate,
+        endDate,
+        timestamp: new Date().toISOString()
+      });
       
       // Initialize week days
       this.weekDays.set(weekDays);
