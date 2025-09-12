@@ -29,6 +29,12 @@
   gap: 5px; 
 }
 
+.hours-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
 .actions { 
   display: flex; 
   gap: 8px; 

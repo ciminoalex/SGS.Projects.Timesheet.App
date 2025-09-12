@@ -58,6 +58,7 @@
   
   &.mat-expanded {
     border-left-color: #1976d2 !important;
+    height: unset;
   }
   
   // Weekend styling (Saturday and Sunday)
@@ -85,7 +86,7 @@
   .mat-expansion-panel-header {
     background: #f8f9fa !important;
     border-radius: 8px 8px 0 0 !important;
-    padding: 16px !important;
+    padding: 0px 15px 0px 15px !important;
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;

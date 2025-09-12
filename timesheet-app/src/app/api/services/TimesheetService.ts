@@ -161,4 +161,28 @@ export class TimesheetService {
             },
         });
     }
+
+    /**
+     * Get total reported hours for a given project/activity
+     * @param projectId Project identifier
+     * @param activityId Activity identifier (e.g. "03")
+     * @returns { project: string; activityId: string; timeTot: number }
+     * @throws ApiError
+     */
+    public static getApiTimesheetActivityTimeTot(
+        projectId: string,
+        activityId: string,
+    ): CancelablePromise<{ project: string; activityId: string; timeTot: number }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/Timesheet/activity-time-tot',
+            query: {
+                'projectId': projectId,
+                'activityId': activityId,
+            },
+            headers: {
+                'accept': 'text/plain',
+            },
+        });
+    }
 }

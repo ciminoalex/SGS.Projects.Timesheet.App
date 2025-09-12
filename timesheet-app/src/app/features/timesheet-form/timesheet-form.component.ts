@@ -10,6 +10,8 @@ import { MatNativeDateModule, DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE } f
 import { MatCardModule } from '@angular/material/card';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { LookupService } from '../../api/services/LookupService';
 import { TimesheetService } from '../../api/services/TimesheetService';
 import { AppStateService } from '../../core/app-state.service';
@@ -36,7 +38,7 @@ export const ITALIAN_DATE_FORMATS = {
 @Component({
   selector: 'app-timesheet-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule, MatDatepickerModule, MatNativeDateModule, MatCardModule, MatAutocompleteModule, MatSnackBarModule],
+  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule, MatDatepickerModule, MatNativeDateModule, MatCardModule, MatAutocompleteModule, MatSnackBarModule, MatChipsModule, MatProgressSpinnerModule],
   templateUrl: './timesheet-form.component.html',
   styleUrls: ['./timesheet-form.component.scss'],
   providers: [
@@ -49,6 +51,8 @@ export class TimesheetFormComponent {
   filteredCustomers: CustomerSummary[] = [];
   projects: ProjectSummary[] = [];
   activities: ActivitySummary[] = [];
+  activityTotalHours: number | null = null;
+  activityHoursLoading = false;
   editing = false;
   saving = false;
   editingTimesheet: Timesheet | null = null;
@@ -100,11 +104,17 @@ export class TimesheetFormComponent {
     this.form.get('project')!.valueChanges.subscribe((projectCode: string) => {
       this.activities = [];
       this.form.patchValue({ activityId: '' }, { emitEvent: false });
+      this.activityTotalHours = null;
       if (projectCode) {
         LookupService.getApiLookupProjectsActivities(projectCode).then(list => {
           this.activities = list;
         });
       }
+    });
+
+    // When activity changes, fetch total hours for the selected project/activity
+    this.form.get('activityId')!.valueChanges.subscribe(async () => {
+      await this.fetchActivityTotalHoursByForm();
     });
 
     // Monitor date changes and fix timezone issues
@@ -318,6 +328,27 @@ export class TimesheetFormComponent {
   }
 
   /**
+   * Fetch total hours for the currently selected project/activity in the form
+   */
+  private async fetchActivityTotalHoursByForm(): Promise<void> {
+    this.activityTotalHours = null;
+    const projectId: string = this.form.get('project')!.value;
+    const activityId: string = this.form.get('activityId')!.value;
+    if (projectId && activityId) {
+      try {
+        this.activityHoursLoading = true;
+        const normalizedActivityId = this.formatActivityId(activityId);
+        const resp = await TimesheetService.getApiTimesheetActivityTimeTot(projectId, normalizedActivityId);
+        this.activityTotalHours = resp?.timeTot ?? 0;
+      } catch (_error) {
+        this.activityTotalHours = null;
+      } finally {
+        this.activityHoursLoading = false;
+      }
+    }
+  }
+
+  /**
    * Calculates timeEnd based on timeStart (900) + hours * 100
    * Examples: 4h -> 900 + 400 = 1300, 4.5h -> 900 + 450 = 1350
    */
@@ -342,7 +373,7 @@ export class TimesheetFormComponent {
       // Set customer in autocomplete field
       const selectedCustomer = this.customers.find(c => c.cardCode === timesheet.cardCode);
       console.log('Populating form with timesheet:', {
-        timesheetCardCode: timesheet.cardCode,
+        timesheet: timesheet,
         selectedCustomer: selectedCustomer,
         customersCount: this.customers.length
       });
@@ -360,6 +391,7 @@ export class TimesheetFormComponent {
           if (timesheet.project) {
             try {
               const activities = await LookupService.getApiLookupProjectsActivities(timesheet.project);
+              console.log('Activities loaded:', activities);
               this.activities = activities;
             } catch (error) {
               console.error('Error loading activities:', error);
@@ -384,29 +416,37 @@ export class TimesheetFormComponent {
         ourMethod: this.dateToISOString(parsedDate)
       });
 
+      // Determine activity to select: prefer normalized match, then raw; don't force first
+      const normalizedDupActivityId = timesheet.activity ? this.formatActivityId(timesheet.activity) : '';
+      let selectedActivity = timesheet.activity || '';
+      if (this.activities.length > 0) {
+        const hasNormalized = normalizedDupActivityId && this.activities.some(a => a.code === normalizedDupActivityId);
+        const hasRaw = timesheet.activity && this.activities.some(a => a.code === timesheet.activity);
+        if (hasNormalized) {
+          selectedActivity = normalizedDupActivityId;
+        } else if (hasRaw) {
+          selectedActivity = timesheet.activity as string;
+        } else {
+          selectedActivity = '';
+        }
+      }
+
       const formData: any = {
         cardCode: selectedCustomer, // Use the CustomerSummary object, not the string
         project: timesheet.project,
-        activityId: timesheet.activityId,
+        activityId: selectedActivity,
         date: parsedDate,
         timeNrTot: timesheet.timeNrTot || 0,
         descExt: timesheet.descExt || '',
         descInt: timesheet.descInt || '',
       };
 
-
-
-      // Verify that the activity exists in the loaded activities
-      if (timesheet.activityId && this.activities.length > 0) {
-        const activityExists = this.activities.some(a => a.code === timesheet.activityId);
-        if (!activityExists) {
-          formData.activityId = this.activities[0]?.code || '';
-        }
-      }
-
       // Set form values after all data is loaded
       this.form.patchValue(formData, { emitEvent: false });
       
+      // Fetch hours for the selected activity (duplication flow)
+      await this.fetchActivityTotalHoursByForm();
+
       this.snackBar.open('Form popolato con i dati del timesheet selezionato', 'Chiudi', {
         duration: 3000,
         horizontalPosition: 'center',
@@ -487,27 +527,37 @@ export class TimesheetFormComponent {
         ourMethod: this.dateToISOString(parsedDate)
       });
 
+      // Determine activity to select: prefer normalized match, then raw; don't force first
+      const normalizedEditActivityId = timesheet.activityId ? this.formatActivityId(timesheet.activityId) : '';
+      let selectedEditActivityId = timesheet.activityId || '';
+      if (this.activities.length > 0) {
+        const hasNormalized = normalizedEditActivityId && this.activities.some(a => a.code === normalizedEditActivityId);
+        const hasRaw = timesheet.activityId && this.activities.some(a => a.code === timesheet.activityId);
+        if (hasNormalized) {
+          selectedEditActivityId = normalizedEditActivityId;
+        } else if (hasRaw) {
+          selectedEditActivityId = timesheet.activityId as string;
+        } else {
+          selectedEditActivityId = '';
+        }
+      }
+
       const formData: any = {
         cardCode: selectedCustomer, // Use the CustomerSummary object, not the string
         project: timesheet.project,
-        activityId: timesheet.activityId,
+        activityId: selectedEditActivityId,
         date: parsedDate,
         timeNrTot: timesheet.timeNrTot || 0,
         descExt: timesheet.descExt || '',
         descInt: timesheet.descInt || '',
       };
 
-      // Verify that the activity exists in the loaded activities
-      if (timesheet.activityId && this.activities.length > 0) {
-        const activityExists = this.activities.some(a => a.code === timesheet.activityId);
-        if (!activityExists) {
-          formData.activityId = this.activities[0]?.code || '';
-        }
-      }
-
       // Set form values after all data is loaded
       this.form.patchValue(formData, { emitEvent: false });
       
+      // Fetch hours for the selected activity (edit flow)
+      await this.fetchActivityTotalHoursByForm();
+
       this.snackBar.open('Form popolato per la modifica del timesheet', 'Chiudi', {
         duration: 3000,
         horizontalPosition: 'center',
